@@ -1,0 +1,68 @@
+# Core data / scientific stack
+pandas>=2.2  # needed for groupby(...).apply(..., include_groups=False) used in error-analysis cells
+numpy>=1.24
+requests>=2.28
+scipy>=1.10
+scikit-learn>=1.3
+joblib>=1.3
+
+# Visualization
+matplotlib>=3.7
+seaborn>=0.12
+plotly>=5.15
+
+# Gradient boosting libraries (project falls back gracefully if any are unavailable)
+lightgbm>=4.0
+xgboost>=2.0
+catboost>=1.2
+
+# Deep learning (LSTM) - optional, notebook skips this section if unavailable
+tensorflow>=2.13
+
+# Hyperparameter optimization
+optuna>=3.3
+
+# Feature Store
+# feast>=0.65 is pinned to match the version validated during development of this
+# integration (Feast's local-provider API - FileSource/FeatureView/FeatureService
+# constructor signatures - has changed across major versions; 0.65 is what this
+# project's feature_store/*.py and feast_utils.py were written and tested against).
+# If you already have a different 0.4x/0.3x Feast installed, either upgrade it or
+# adapt feast_utils.py's generate_feature_views_file()/generate_feature_service_file()
+# to that version's API before running the notebook.
+feast>=0.65,<0.66
+# The offline store is explicitly DuckDB (see feature_store/feature_store.yaml), not
+# Feast's default "file" offline store. The "file" store's point-in-time join does a
+# pandas merge on the entity join key BEFORE filtering by timestamp; with this
+# project's single constant entity (one location, "karachi"), that merge matches every
+# row against every row - an O(n^2) cross product that reliably runs out of memory on
+# the full multi-year hourly dataset (confirmed: OOMs above ~7k rows on a typical
+# laptop). DuckDB's offline store compiles the same point-in-time join into a single
+# SQL query DuckDB executes without materializing that cross product - same local,
+# no-cloud, no-Docker setup, just a join engine that doesn't blow up at this project's
+# scale. duckdb/ibis-framework/pyarrow_hotfix are DuckDB offline store dependencies.
+duckdb>=0.9
+ibis-framework[duckdb]>=9.0
+pyarrow_hotfix
+
+# Explainability
+shap>=0.42
+
+# Dashboard
+streamlit>=1.28
+folium>=0.14
+streamlit-folium>=0.15
+
+# Spreadsheet export support (used incidentally by pandas .to_excel if needed)
+openpyxl>=3.1
+
+# Notebook execution
+jupyter>=1.0
+notebook>=7.0
+nbformat>=5.9
+
+# CI/CD: executes the training notebook non-interactively for the daily GitHub Actions
+# training pipeline (scripts/train_pipeline.py). Papermill is used instead of a second,
+# hand-written training implementation specifically so CI runs the exact same notebook
+# a human runs locally - see scripts/train_pipeline.py's module docstring.
+papermill>=2.5

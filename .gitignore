@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
+env/
+aqi_env/
+aqi_project/
+
+# Secrets / environment
+.env
+.env.*
+!.env.example
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Feast generated/local state
+feature_store/data/online_store.db
+feature_store/data/registry.db
+
+# Generated outputs
+outputs/
+
+# Large raw/processed datasets
+data/raw/
+data/processed/
+
+# Temporary files
+*.tmp
+*.tempnotebooks/catboost_info/
