@@ -48,6 +48,7 @@ karachi_aqi_features = FeatureView(
         Field(name="nitrogen_dioxide", dtype=Float32),
         Field(name="sulphur_dioxide", dtype=Float32),
         Field(name="ozone", dtype=Float32),
+        Field(name="ammonia", dtype=Float32),
         Field(name="us_aqi_pm2_5", dtype=Float32),
         Field(name="us_aqi_pm10", dtype=Float32),
         Field(name="us_aqi_no2", dtype=Float32),
