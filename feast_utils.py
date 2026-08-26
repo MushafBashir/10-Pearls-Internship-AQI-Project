@@ -36,6 +36,7 @@ import json
 import sys
 from datetime import timedelta
 
+from matplotlib import lines
 import numpy as np
 import pandas as pd
 
@@ -171,8 +172,10 @@ def generate_feature_views_file(feature_cols, repo_path=FEAST_REPO_PATH, parquet
     # memory blowup) resolves relative paths against the calling process's current
     # working directory instead, which is NOT reliably feature_store/ from a notebook
     # or dashboard process. An absolute path removes that ambiguity entirely.
-    abs_parquet_path = os.path.abspath(parquet_path).replace("\\", "/")
-    lines.append(f'    path="{abs_parquet_path}",')
+    # abs_parquet_path = os.path.abspath(parquet_path).replace("\\", "/")
+    # lines.append(f'    path="{abs_parquet_path}",')
+    relative_parquet_path = os.path.relpath(parquet_path, repo_path).replace("\\", "/")
+    lines.append(f'    path="{relative_parquet_path}",')
     lines.append('    timestamp_field="event_timestamp",')
     lines.append('    created_timestamp_column="created_timestamp",')
     lines.append(")")

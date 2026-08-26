@@ -7,7 +7,7 @@ L
 .
 __dummy"
 __dummy_idJkarachi_aqi_forecasting
-š‡µÔ ßĞwš‡µÔ ßĞw"$90c34bf5-64a1-4c58-b303-4d23682cf449*’İ»Ô˜õÔÛ2±+
+š‡µÔ ßĞwš‡µÔ ßĞw"$702e3adb-a701-497c-a774-68d1bb7b5c19*Îò»Ôøƒˆ»2Õ+
 Ã!
 karachi_aqi_featureskarachi_aqi_forecastinglocation_id"
 temperature_2m"
@@ -176,8 +176,9 @@ $relative_humidity_2m_rolling_mean_24""
 wind_speed_10m_rolling_mean_24"
 low_dispersion_index2€Æ
 :œevent_timestamp*created_timestampZˆ…c:/Users/3TEE/Desktop/Karachi AQI Project/karachi-aqi-forecasting/karachi-aqi-forecasting/feature_store/data/karachi_features.parquetŠ1feast.infra.offline_stores.file_source.FileSource¢karachi_features_source’š‡µÔ€Ö¾C"š‡µÔø¯É[@RNEngineered hourly weather/pollutant/time features for Karachi AQI forecasting.b
-location_id’latestè	
-Ûê®ÔèÎÓ’İ»Ôˆ½¬Ø
+location_id’latestŒ
+
+Ûê®ÔèÎÓÎò»Ôø´Ñ¹
 €áä˜€ô¯Ô
 €ô¯Ô°Ô
 °Ô°Ô
@@ -245,7 +246,9 @@ $relative_humidity_2m_rolling_mean_24""
 °ï¼Ô°ï¼Ô
 °ï¼Ô°ï¼Ô
 °ï¼Ô°ï¼Ô
-°ï¼Ô°ï¼Ô 0:Á!
+°ï¼Ô°ï¼Ô
+°ï¼ÔÀ‹½Ô
+À‹½ÔÀ‹½Ô 0:Á!
 ¢!
 karachi_aqi_servicekarachi_aqi_forecastingª 
 karachi_aqi_features
