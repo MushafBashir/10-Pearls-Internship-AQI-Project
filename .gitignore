@@ -25,9 +25,6 @@ Thumbs.db
 # Logs
 *.log
 
-# Feast generated/local state
-feature_store/data/online_store.db
-feature_store/data/registry.db
 
 # Generated outputs
 outputs/
