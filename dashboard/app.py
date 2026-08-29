@@ -1,31 +1,3 @@
-"""
-Karachi Air Intelligence — AI-Powered 72-Hour AQI Forecasting Dashboard
-=======================================================================
-Run with:  streamlit run dashboard/app.py
-
-Production-style flow:
-    Feast Online Store -> latest features -> loaded trained model -> 72h forecast -> dashboard
-
-This dashboard does NOT read data/processed/*.csv or model_df directly. Current features are
-retrieved through Feast's online store (feast_utils.get_online_features_for_prediction), and the
-feature-engineering + AQI-categorization logic is imported from feature_engineering.py - the same
-module the training notebook uses - so serving-time features are guaranteed to be defined
-identically to training-time features (Feast's "define once, reuse for training and serving").
-
-UI NOTE
--------
-This file is a presentation-layer redesign of the original dashboard. Every backend function,
-import, Feast call, model-loading path, forecast calculation and error branch is preserved
-unchanged; only the Streamlit UI layer (CSS, layout helpers and section organization) has been
-rebuilt.
-
-Prerequisite: run the notebook (notebooks/Karachi_AQI_Forecasting.ipynb) at least once through
-the "Feast Feature Store Setup" -> "Materialize Features" sections, and through
-"Save Model and Outputs", so that:
-  - feature_store/ has an applied Feast registry + a materialized online store, and
-  - models/ has a saved model + model_metadata.json / feature_columns.json
-"""
-
 import os
 import sys
 import json
@@ -46,9 +18,7 @@ try:
 except ImportError:
     HAS_FOLIUM = False
 
-# --------------------------------------------------------------------------
-# Shared project modules (single source of truth - see module docstrings)
-# --------------------------------------------------------------------------
+
 DASHBOARD_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.dirname(DASHBOARD_DIR)
 if PROJECT_ROOT not in sys.path:
@@ -70,9 +40,7 @@ MODELS_DIR = os.path.join(PROJECT_ROOT, "models")
 FORECAST_HOURS = 72
 
 
-# --------------------------------------------------------------------------
-# Backend: model + metadata loading (UNCHANGED)
-# --------------------------------------------------------------------------
+
 @st.cache_resource
 def load_production_model():
     """Loads the saved model + the feature schema it was trained with. The feature
@@ -125,13 +93,7 @@ def predict_row(artifacts, X_row_df):
         return total
 
 
-# --------------------------------------------------------------------------
-# Backend: live ingestion (UNCHANGED) - fetch raw Open-Meteo data via the same
-# function the hourly CI/CD feature pipeline uses, engineer features + push into
-# Feast (feast_utils.ingest_latest_observation()), THEN read back through Feast's
-# online store for the actual prediction. "The only path into the model" runs
-# through Feast.
-# --------------------------------------------------------------------------
+
 @st.cache_data(ttl=1800)
 def fetch_recent_and_forecast():
     return fetch_recent_weather_and_air_quality(past_days=10, weather_forecast_days=4, air_forecast_days=1)
@@ -181,9 +143,6 @@ def run_recursive_forecast_from_feast(artifacts, seed_feature_vector, weather_hi
         last_row = recomputed.iloc[[-1]]
 
         if step == 1:
-            # First step: use the feature vector actually retrieved from Feast's online
-            # store (seed_feature_vector), not the freshly recomputed row - this is what
-            # makes the *first* prediction genuinely "loaded from the Feature Store".
             X_next = seed_feature_vector
         else:
             X_next = last_row.reindex(columns=feature_cols, fill_value=0).fillna(method="ffill", axis=0).fillna(0)
@@ -201,15 +160,11 @@ def run_recursive_forecast_from_feast(artifacts, seed_feature_vector, weather_hi
     return pd.DataFrame(rows)
 
 
-# ==========================================================================
-# UI LAYER — presentation only. No backend logic below this line is changed.
-# ==========================================================================
+
 st.set_page_config(page_title="Karachi Air Intelligence — 72-Hour AQI Forecast", page_icon="🌫️",
                    layout="wide", initial_sidebar_state="expanded")
 
-# --------------------------------------------------------------------------
-# Global theme — custom CSS layer (dark environmental intelligence theme)
-# --------------------------------------------------------------------------
+
 st.markdown("""<style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 :root{--bg:#0a0f1c;--panel:#101a30;--panel-2:#0c1424;--border:#1e2a44;--text:#e8eef8;--muted:#8fa3c6;--muted-2:#64748b;--accent:#2dd4bf;--accent-2:#22d3ee;--ok:#4ade80;--warn:#fbbf24;--danger:#f87171;}
@@ -336,10 +291,7 @@ h1,h2,h3,h4,h5{color:var(--text);letter-spacing:-.02em;font-family:'Inter',sans-
 </style>""", unsafe_allow_html=True)
 
 
-# --------------------------------------------------------------------------
-# Presentation helpers (UI only)
-# --------------------------------------------------------------------------
-# Small inline SVG glyphs (stroke-based, subtle, no emoji)
+
 _ICON_AQI = '<svg viewBox="0 0 24 24"><path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4-4"/><circle cx="12" cy="14" r="1.7"/></svg>'
 _ICON_PM = '<svg viewBox="0 0 24 24"><circle cx="8" cy="7" r="1.8"/><circle cx="16" cy="10" r="1.4"/><circle cx="12" cy="16" r="2"/><circle cx="18" cy="18" r="1.2"/></svg>'
 _ICON_PM10 = '<svg viewBox="0 0 24 24"><circle cx="9" cy="10" r="3"/><circle cx="16" cy="15" r="3"/><path d="M6 17h4"/></svg>'
@@ -570,9 +522,7 @@ def render_footer(model_name):
     )
 
 
-# ==========================================================================
-# App flow — backend sequence identical to the original dashboard
-# ==========================================================================
+
 render_header()
 render_pipeline_arch()
 
@@ -588,7 +538,7 @@ if artifacts is None:
 
 feature_cols = artifacts["feature_cols"]
 
-# ---------------- Feature Store status (UNCHANGED behavior) ----------------
+
 setup_check = fu.verify_feast_setup()
 
 if not setup_check["ok"]:
@@ -619,7 +569,7 @@ if not setup_check["ok"]:
 online_df = fu.get_latest_features_from_feast()
 feast_connected = True
 
-# ---------------- Fetch live data & keep Feast current (UNCHANGED) ----------------
+
 with st.spinner("Fetching live weather & air quality data from Open-Meteo..."):
     try:
         weather_df, air_df = fetch_recent_and_forecast()
@@ -640,7 +590,7 @@ else:
     with st.spinner("Updating Feast with the latest observation..."):
         try:
             weather_history, future_weather = update_feast_with_latest_observations(weather_df, air_df, feature_cols)
-            # Re-pull online features now that materialize-incremental has run
+            
             online_df = fu.get_latest_features_from_feast()
             feast_connected = True
         except Exception as e:
@@ -659,7 +609,7 @@ if not feast_connected or online_df is None:
     )
     st.stop()
 
-# ---------------- Sidebar: compact system status (same data as before) ----------------
+
 with st.sidebar:
     st.markdown('<div class="side-brand">KARACHI AIR INTELLIGENCE</div>'
                 '<div class="side-sub">AI-Powered 72-Hour AQI Forecasting</div>', unsafe_allow_html=True)
@@ -670,7 +620,7 @@ with st.sidebar:
     st.markdown('<div class="side-row"><span>Feature Store</span><span class="side-val" style="color:#4ade80;">● Connected</span></div>',
                 unsafe_allow_html=True)
     ts_val = online_df["event_timestamp"].iloc[0] if "event_timestamp" in online_df.columns else "n/a"
-    # st.caption(f"Latest feature timestamp: {_fmt_ts(ts_val)}")
+    
 
     model_name = artifacts["config"]["final_model_name"]
     aqi_standard = artifacts["config"]["aqi_standard"]
@@ -717,7 +667,7 @@ current_aqi = float(online_df["us_aqi_lag_1"].iloc[0]) if "us_aqi_lag_1" in onli
 
 # ---------- 1) HERO / CURRENT AQI ----------
 render_section_header("Live Conditions", "Current Air Quality",
-                    #   "Real-time AQI from the Feast online store — latest materialized observation"
+                    
                       )
 
 if current_aqi is not None:
@@ -736,7 +686,7 @@ if current_aqi is not None:
         )
     with right:
         render_aqi_gauge(current_aqi, cat)
-    # Health status panel (same message, dedicated card)
+    
     render_health_card(current_aqi, cat)
 else:
     render_alert("warn", "Current AQI unavailable",
@@ -816,14 +766,14 @@ elif forecast_df is not None:
                       legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0))
     st.plotly_chart(fig, use_container_width=True, config={"displaylogo": False})
 
-    # Daily summary (same day_stats calculation as the original)
+
     day_stats = forecast_df.groupby("forecast_day")["predicted_aqi"].agg(["mean", "min", "max"])
     render_day_cards(day_stats)
 
-    # Risk panel (same overall_max / overall_min values as the original)
+  
     render_risk_panel(forecast_df)
 
-    # Hourly details — same underlying dataframe, styled representation
+    
     with st.expander("Hourly Forecast Details — full 72-hour table", expanded=False):
         st.dataframe(
             forecast_df[["timestamp", "predicted_aqi", "aqi_category", "forecast_day", "forecast_hour"]],

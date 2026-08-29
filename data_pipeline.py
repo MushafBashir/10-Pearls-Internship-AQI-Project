@@ -1,19 +1,4 @@
-"""
-data_pipeline.py
-==================
-Shared Open-Meteo data collection + cleaning logic for the Karachi AQI Forecasting
-project - extracted verbatim from the training notebook's Section 4 (Data Collection),
-Section 6 (Data Quality Analysis), and Section 7 (Preprocessing) cells so it can be
-reused by CI/CD scripts (scripts/feature_pipeline.py, scripts/train_pipeline.py) and
-the dashboard without a second, drifting copy of this logic.
 
-This module is the SINGLE SOURCE OF TRUTH for "how raw data gets from Open-Meteo into
-a clean hourly DataFrame." feature_engineering.py picks up from there (clean DataFrame
--> engineered features); feast_utils.py picks up from there (engineered features ->
-Feast). Behavior here is unchanged from the original notebook cells - only parametrized
-(module-level constants that referenced notebook-only globals like DATA_RAW_DIR are now
-function parameters with the same defaults) so it works standalone.
-"""
 
 import os
 import time
@@ -25,10 +10,7 @@ import requests
 
 from feature_engineering import WEATHER_HOURLY_VARS, AIR_QUALITY_HOURLY_VARS
 
-# --------------------------------------------------------------------------
-# Location / API constants (single source of truth - notebook Section 2 config
-# and dashboard/app.py both import these rather than redefining them)
-# --------------------------------------------------------------------------
+
 LATITUDE = 24.8607
 LONGITUDE = 67.0011
 TIMEZONE = "Asia/Karachi"
@@ -43,10 +25,7 @@ PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_DATA_RAW_DIR = os.path.join(PROJECT_ROOT, "data", "raw")
 
 
-# --------------------------------------------------------------------------
-# Historical download (chunked, cached, retried) - identical to the notebook's
-# Section 4 cells, just parametrized instead of reading notebook globals directly.
-# --------------------------------------------------------------------------
+
 def _date_chunks(start_date, end_date, chunk_days=90):
     """Yield (chunk_start, chunk_end) date strings covering [start_date, end_date] inclusive."""
     start = datetime.strptime(start_date, "%Y-%m-%d")
@@ -143,7 +122,7 @@ def fetch_air_quality_data(start_date, end_date, force_download=False, data_raw_
         df = pd.read_csv(cache_path, parse_dates=["time"])
         return df
 
-    # The air quality archive endpoint accepts the same date-range style params
+    
     df = _fetch_hourly_chunked(AIR_QUALITY_ARCHIVE_URL, AIR_QUALITY_HOURLY_VARS, start_date, end_date,
                                 chunk_days=60, label="air quality data")
     df.to_csv(cache_path, index=False)
@@ -212,9 +191,7 @@ def fetch_recent_weather_and_air_quality(past_days=10, weather_forecast_days=4, 
     return weather_df, air_df
 
 
-# --------------------------------------------------------------------------
-# Merge (Section 4 - "Merge weather + air quality" cell)
-# --------------------------------------------------------------------------
+
 def merge_datasets(weather, air_quality):
     """Inner-join weather and air-quality data on the hourly timestamp."""
     merged = pd.merge(weather, air_quality, on="time", how="inner", suffixes=("", "_aq"))
@@ -223,9 +200,7 @@ def merge_datasets(weather, air_quality):
     return merged
 
 
-# --------------------------------------------------------------------------
-# Data quality report (Section 6)
-# --------------------------------------------------------------------------
+
 def data_quality_report(df):
     report = {}
 
@@ -251,9 +226,7 @@ def data_quality_report(df):
     return report
 
 
-# --------------------------------------------------------------------------
-# Cleaning (Section 7)
-# --------------------------------------------------------------------------
+
 def clean_data(df, max_gap_hours=6):
     df = df.copy()
     df = df.drop_duplicates(subset="timestamp").sort_values("timestamp")

@@ -1,36 +1,3 @@
-"""
-feast_utils.py
-===============
-Feast Feature Store integration for the Karachi AQI Forecasting project.
-
-This is the ONLY place that talks to Feast. Both the training notebook and the
-Streamlit dashboard import this module - so "define once, reuse for training and
-serving" (internship requirement) applies to the Feast plumbing too, not just the
-raw feature engineering in feature_engineering.py.
-
-Design decisions (documented here since they matter for a correct Feast setup):
-
-- Local, no-cloud Feast setup: offline store = Parquet file, online store = SQLite,
-  provider = "local", registry = local file. No Docker/AWS/GCP/Azure required.
-- Entity: this is a *single-location* time series (Karachi only), so Feast's entity
-  join key is a constant string "location_id" = "karachi". Feast requires a join key
-  to identify which row's features belong to which entity, even when there's
-  logically only one entity instance - the join key is what makes historical
-  point-in-time retrieval and online key-value lookups work.
-- Event timestamp: the actual observation hour (tz-aware, UTC) is used as Feast's
-  `event_timestamp`. This is what Feast uses for point-in-time-correct historical
-  joins - i.e. when retrieving "features as of time T", Feast automatically excludes
-  any feature row with event_timestamp > T, which is exactly what prevents future
-  information leaking into a training example.
-- Targets (AQI_t+1 ... AQI_t+72) are deliberately NOT stored as Feast features. Per
-  Feast's own recommended pattern, labels are supplied by the caller as columns on
-  the `entity_df` passed into `get_historical_features()`; Feast joins its
-  point-in-time-correct *features* onto that entity_df. This keeps a hard, structural
-  separation between "information Feast is allowed to serve as an input feature" and
-  "the thing the model is trying to predict" - it's not just a naming convention, the
-  targets never even enter the FeatureView schema.
-"""
-
 import os
 import json
 import sys
@@ -43,16 +10,14 @@ import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from feature_engineering import get_feature_columns, TARGET_HORIZONS  # noqa: E402
 
-# --------------------------------------------------------------------------
-# Paths / naming constants
-# --------------------------------------------------------------------------
+
 PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 FEAST_REPO_PATH = os.path.join(PROJECT_ROOT, "feature_store")
 FEAST_DATA_DIR = os.path.join(FEAST_REPO_PATH, "data")
 OFFLINE_PARQUET_PATH = os.path.join(FEAST_DATA_DIR, "karachi_features.parquet")
 
 ENTITY_NAME = "location_id"
-ENTITY_VALUE = "karachi"          # constant - single-city project
+ENTITY_VALUE = "karachi"          
 FEATURE_VIEW_NAME = "karachi_aqi_features"
 FEATURE_SERVICE_NAME = "karachi_aqi_service"
 
@@ -64,9 +29,7 @@ class FeastConfigError(RuntimeError):
     pass
 
 
-# --------------------------------------------------------------------------
-# dtype mapping: pandas -> Feast
-# --------------------------------------------------------------------------
+
 def _feast_dtype_name(pandas_dtype):
     """Map a pandas dtype to the Feast primitive type name used in the generated
     feature_views.py (kept as a string here; the actual feast.types objects are
@@ -82,9 +45,7 @@ def _feast_dtype_name(pandas_dtype):
         return "String"
 
 
-# --------------------------------------------------------------------------
-# Step 1: write the processed feature DataFrame to Feast's offline source
-# --------------------------------------------------------------------------
+
 def write_offline_source(model_df, feature_cols, parquet_path=OFFLINE_PARQUET_PATH):
     """Write the processed, feature-engineered DataFrame to the Parquet file Feast's
     offline store reads from. Only feature columns + entity + timestamps are written -
@@ -96,7 +57,7 @@ def write_offline_source(model_df, feature_cols, parquet_path=OFFLINE_PARQUET_PA
     out["created_timestamp"] = pd.Timestamp.now(tz="UTC")
     out = out.drop(columns=["timestamp"])
 
-    # Feast's FileSource reads Parquet - cast feature columns to stable numeric dtypes
+  
     for c in feature_cols:
         if out[c].dtype.kind in ("i", "u", "f"):
             out[c] = out[c].astype("float32")
@@ -135,20 +96,13 @@ def append_latest_observation_to_offline_source(new_feature_row_df, feature_cols
     return parquet_path
 
 
-# --------------------------------------------------------------------------
-# Step 2: generate the Feast repo definition files (entities/feature_views/service)
-#          with the ACTUAL feature columns produced by the pipeline - never a
-#          hand-typed guess at the schema.
-# --------------------------------------------------------------------------
+
 def generate_feature_views_file(feature_cols, repo_path=FEAST_REPO_PATH, parquet_path=None):
     """Programmatically writes feature_store/feature_views.py using the real,
     currently-in-use feature column list, so the FeatureView schema can never silently
     drift from what create_features() actually produces."""
     if parquet_path is None:
-        # Derived from repo_path (NOT the module-level OFFLINE_PARQUET_PATH constant) -
-        # this is what makes this function correctly relocatable to a different repo_path
-        # (e.g. a scratch/temp repo for CI validation) instead of always silently
-        # pointing at this project's real feature_store/data/ regardless of repo_path.
+       
         parquet_path = os.path.join(repo_path, "data", "karachi_features.parquet")
 
     lines = []
@@ -165,17 +119,11 @@ def generate_feature_views_file(feature_cols, repo_path=FEAST_REPO_PATH, parquet
     lines.append("")
     lines.append('karachi_features_source = FileSource(')
     lines.append('    name="karachi_features_source",')
-    # IMPORTANT: absolute path, not "data/karachi_features.parquet". The plain "file"
-    # offline store resolves relative FileSource paths against the Feast repo_path
-    # automatically; the duckdb/ibis-based offline store (which we use - see
-    # feature_store.yaml - to avoid the "file" store's O(n*m) point-in-time join
-    # memory blowup) resolves relative paths against the calling process's current
-    # working directory instead, which is NOT reliably feature_store/ from a notebook
-    # or dashboard process. An absolute path removes that ambiguity entirely.
-    # abs_parquet_path = os.path.abspath(parquet_path).replace("\\", "/")
-    # lines.append(f'    path="{abs_parquet_path}",')
-    relative_parquet_path = os.path.relpath(parquet_path, repo_path).replace("\\", "/")
-    lines.append(f'    path="{relative_parquet_path}",')
+   
+    abs_parquet_path = os.path.abspath(parquet_path).replace("\\", "/")
+    lines.append(f'    path="{abs_parquet_path}",')
+    # relative_parquet_path = os.path.relpath(parquet_path, repo_path).replace("\\", "/")
+    # lines.append(f'    path="{relative_parquet_path}",')
     lines.append('    timestamp_field="event_timestamp",')
     lines.append('    created_timestamp_column="created_timestamp",')
     lines.append(")")
@@ -231,24 +179,7 @@ from feature_views import karachi_aqi_features
     return out_path
 
 
-# --------------------------------------------------------------------------
-# Step 3: feast apply / materialize
-#
-# IMPORTANT: these all use the Feast Python SDK directly (fs.apply(), fs.materialize(),
-# fs.materialize_incremental()) - NOT subprocess.run(["feast", ...]). Shelling out to
-# the `feast` CLI resolves `feast` via whatever's first on the OS PATH at call time,
-# which is NOT guaranteed to be the same Python/Feast installation as the process that
-# imported this module (very common on Windows with multiple Python installs / conda
-# envs where a terminal's PATH doesn't match the environment actually running
-# Streamlit or Jupyter). That mismatch is a real, observed failure mode: apply/
-# materialize "succeed" against one installation's resolved online_store.db path while
-# the dashboard reads a different one, producing errors like "no such table:
-# karachi_aqi_forecasting_karachi_aqi_features" or a FeatureView stuck in state
-# 'MATERIALIZING' (an interrupted materialize call under the mismatched setup). Calling
-# the SDK directly guarantees everything in this module always runs in the exact same
-# interpreter/environment as whatever imported feast_utils - notebook, dashboard, or
-# a CI script - eliminating that whole class of bug.
-# --------------------------------------------------------------------------
+
 def _load_repo_module(module_name, file_path, repo_path):
     """Load one of the generated Feast repo definition files (entities.py,
     feature_views.py, feature_service.py) as an importable Python module, with
@@ -418,9 +349,7 @@ def reset_feast_online_state(repo_path=FEAST_REPO_PATH):
     return removed
 
 
-# --------------------------------------------------------------------------
-# Feast SDK handle
-# --------------------------------------------------------------------------
+
 def get_feature_store(repo_path=FEAST_REPO_PATH):
     from feast import FeatureStore
     if not os.path.exists(os.path.join(repo_path, "feature_store.yaml")):
@@ -497,9 +426,7 @@ def ingest_latest_observation(weather_df, air_df, create_features_fn, merge_data
     return observed, future_weather, latest_row
 
 
-# --------------------------------------------------------------------------
-# Step 4: HISTORICAL retrieval (training)
-# --------------------------------------------------------------------------
+
 def load_training_features_from_feast(model_df, target_horizons=TARGET_HORIZONS,
                                        feature_service_name=FEATURE_SERVICE_NAME,
                                        repo_path=FEAST_REPO_PATH):
@@ -519,12 +446,7 @@ def load_training_features_from_feast(model_df, target_horizons=TARGET_HORIZONS,
     fs = get_feature_store(repo_path)
     feature_service = fs.get_feature_service(feature_service_name)
 
-    # Passenger columns riding along on entity_df: the prediction targets (labels, per
-    # Feast's recommended pattern) PLUS the current-hour 'us_aqi' reading. 'us_aqi' is
-    # deliberately excluded from FEATURE_COLS/the FeatureView schema (it's not a model
-    # input in this project's design - only its lag/rolling derivatives are), but
-    # downstream error-analysis/context cells still want it, so it's carried through
-    # here exactly like a label rather than being bypassed as a raw pandas read.
+  
     passenger_cols = ["timestamp", "us_aqi"] + [f"AQI_t+{h}" for h in target_horizons]
     entity_df = model_df[passenger_cols].copy()
     entity_df[ENTITY_NAME] = ENTITY_VALUE
@@ -544,9 +466,7 @@ def load_training_features_from_feast(model_df, target_horizons=TARGET_HORIZONS,
     return training_df
 
 
-# --------------------------------------------------------------------------
-# Step 5: ONLINE retrieval (serving / dashboard)
-# --------------------------------------------------------------------------
+
 def verify_feast_setup(feature_service_name=FEATURE_SERVICE_NAME, repo_path=FEAST_REPO_PATH):
     """Pre-flight diagnostic the dashboard calls BEFORE attempting online retrieval, so
     a missing/incomplete Feast setup produces one clear, actionable message instead of
@@ -592,10 +512,7 @@ def verify_feast_setup(feature_service_name=FEATURE_SERVICE_NAME, repo_path=FEAS
                             "Run materialize_feast_features(start, end) - or the notebook's "
                             "'Materialize Features' section - to populate it."}
 
-    # Table-level check: does the expected sqlite table actually exist? This is the
-    # exact condition behind "no such table: <project>_<feature_view>" - checking it
-    # directly here turns that error into an actionable message before Feast ever gets
-    # a chance to raise the raw sqlite3.OperationalError.
+ 
     fs = None
     try:
         fs = get_feature_store(repo_path)
@@ -625,19 +542,17 @@ def verify_feast_setup(feature_service_name=FEATURE_SERVICE_NAME, repo_path=FEAS
                             f"docstring). Fix: call reset_feast_online_state(), then "
                             f"apply_feast_definitions(), then materialize_feast_features(start, end)."}
 
-    # FeatureView status check: catches the "stuck in MATERIALIZING" state from an
-    # interrupted materialize call.
+
     try:
         fv = fs.get_feature_view(FEATURE_VIEW_NAME)
-        # Not all Feast versions expose a queryable status attribute the same way;
-        # only assert on it if present, to stay forward/backward compatible.
+        
         status = getattr(fv, "materialization_intervals", None)
         checks["feature_view_status_readable"] = True
     except Exception as e:
         checks["feature_view_status_readable"] = False
         checks["feature_view_status_error"] = str(e)
 
-    # Final check: an actual (cheap) online read.
+  
     from feast.errors import FeastObjectNotFoundException
     try:
         entity_rows = [{ENTITY_NAME: ENTITY_VALUE}]
@@ -704,8 +619,7 @@ def bootstrap_materialize_if_needed(feature_service_name=FEATURE_SERVICE_NAME, r
     checks = check["checks"]
     needs_bootstrap = checks.get("online_table_exists") is True and checks.get("online_read_has_data") is False
     if not needs_bootstrap:
-        # Some other problem (missing table, stuck MATERIALIZING, registry mismatch, ...) -
-        # not something this function is meant to paper over.
+        
         return False, check
 
     parquet_path = os.path.join(repo_path, "data", "karachi_features.parquet")
@@ -776,9 +690,7 @@ def get_latest_features_from_feast(feature_service_name=FEATURE_SERVICE_NAME, re
             ) from e
         raise FeastConfigError(f"Feast online retrieval failed: {e}") from e
     except sqlite3.OperationalError as e:
-        # "no such table: ..." surfaces here when apply/materialize never actually
-        # populated this online_store.db - re-raised with a diagnosis and fix rather
-        # than a bare pass-through, and NOT swallowed.
+       
         if "no such table" in str(e):
             raise FeastConfigError(
                 f"Feast's online store is missing the expected table ({e}). This means "
@@ -790,9 +702,7 @@ def get_latest_features_from_feast(feature_service_name=FEATURE_SERVICE_NAME, re
             ) from e
         raise FeastConfigError(f"Feast online retrieval failed (sqlite error): {e}") from e
     except Exception as e:
-        # Catch-all: ANY other Feast/registry inconsistency becomes a clear
-        # FeastConfigError instead of an unhandled exception reaching the caller
-        # (e.g. the dashboard, which only catches fu.FeastConfigError).
+        
         raise FeastConfigError(
             f"Feast online retrieval failed unexpectedly ({type(e).__name__}: {e}). Call "
             f"verify_feast_setup() for a full diagnostic, or reset_feast_online_state() + "
@@ -829,9 +739,6 @@ def get_online_features_for_prediction(feature_cols, feature_service_name=FEATUR
     return online_df[feature_cols].reset_index(drop=True)
 
 
-# --------------------------------------------------------------------------
-# Schema consistency check (training feature schema vs. online feature schema)
-# --------------------------------------------------------------------------
 def check_training_vs_online_schema(training_feature_cols, online_df):
     online_cols = [c for c in online_df.columns if c not in (ENTITY_NAME, "event_timestamp")]
     missing_online = sorted(set(training_feature_cols) - set(online_cols))

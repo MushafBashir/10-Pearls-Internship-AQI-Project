@@ -1,26 +1,7 @@
-"""
-feature_engineering.py
-=======================
-Shared feature-engineering logic for the Karachi AQI Forecasting project.
-
-This module is the SINGLE SOURCE OF TRUTH for how raw Open-Meteo weather/air-quality
-columns become model features. Both the training notebook
-(notebooks/Karachi_AQI_Forecasting.ipynb) and the Streamlit dashboard
-(dashboard/app.py) import this module rather than each maintaining their own copy -
-this is what keeps the Feast **training (historical/offline)** feature definitions
-and **serving (online)** feature definitions guaranteed consistent (Section 23 of the
-Feast integration: "define features once, reuse them for both training and serving").
-
-Nothing in this file is Feast-specific - it's pure pandas/numpy feature engineering.
-Feast-specific glue lives in feast_utils.py.
-"""
-
 import numpy as np
 import pandas as pd
 
-# --------------------------------------------------------------------------
-# Column groups (must match what's requested from the Open-Meteo APIs)
-# --------------------------------------------------------------------------
+
 WEATHER_HOURLY_VARS = [
     "temperature_2m", "relative_humidity_2m", "dew_point_2m", "apparent_temperature",
     "precipitation", "rain", "cloud_cover", "surface_pressure", "pressure_msl",
@@ -42,17 +23,7 @@ POLLUTANT_COLS = ["pm2_5", "pm10", "carbon_monoxide", "nitrogen_dioxide", "sulph
 
 EXTRA_WEATHER_PASSTHROUGH_COLS = ["rain", "pressure_msl",
                                    "shortwave_radiation", "direct_radiation", "diffuse_radiation"]
-# NOTE: "dew_point_2m" and "apparent_temperature" are deliberately NOT listed here even
-# though Open-Meteo returns them alongside these other passthrough weather variables -
-# they're already part of WEATHER_COLS above. Any code that builds a combined column
-# list as `WEATHER_COLS + EXTRA_WEATHER_PASSTHROUGH_COLS` (the forecast/backtest
-# functions) depends on these two lists being disjoint; if they overlap, code that uses
-# the combined list to directly *select* DataFrame columns (df[combined_list]) produces
-# a DataFrame with duplicate column labels, which breaks pandas operations like
-# pd.concat() with a cryptic "InvalidIndexError: Reindexing only valid with uniquely
-# valued Index objects" - this happened once (see recursive_forecast_offline in the
-# notebook) and is exactly why this is called out explicitly here rather than left
-# as an easy-to-reintroduce accident.
+
 
 LAG_TARGET_HOURS = [1, 2, 3, 6, 12, 24, 48, 72, 168]
 LAG_POLLUTANT_HOURS = [1, 3, 6, 12, 24, 48, 72]
@@ -68,9 +39,7 @@ AQI_CATEGORY_COLORS = {
 }
 
 
-# --------------------------------------------------------------------------
-# Feature engineering (identical logic used for training AND serving)
-# --------------------------------------------------------------------------
+
 def add_lag_features(df, col, lags):
     for lag in lags:
         df[f"{col}_lag_{lag}"] = df[col].shift(lag)
@@ -78,7 +47,7 @@ def add_lag_features(df, col, lags):
 
 
 def add_rolling_features(df, col, windows):
-    # shift(1) first: rolling stats over the PAST window, excluding the current hour itself
+    
     shifted = df[col].shift(1)
     for w in windows:
         df[f"{col}_rolling_mean_{w}"] = shifted.rolling(window=w, min_periods=max(2, w // 2)).mean()
@@ -174,9 +143,6 @@ def get_feature_columns(model_df, target_horizons=TARGET_HORIZONS):
     return [c for c in model_df.columns if c not in exclude_cols and model_df[c].dtype != "object"]
 
 
-# --------------------------------------------------------------------------
-# AQI categorization (US EPA standard - used consistently everywhere)
-# --------------------------------------------------------------------------
 def aqi_to_category(aqi):
     if aqi <= 50: return "Good"
     elif aqi <= 100: return "Moderate"

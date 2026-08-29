@@ -11,8 +11,7 @@ from entities import karachi_location
 
 karachi_features_source = FileSource(
     name="karachi_features_source",
-    # path="c:/Users/3TEE/Desktop/Karachi AQI Project/karachi-aqi-forecasting/karachi-aqi-forecasting/feature_store/data/karachi_features.parquet",
-    path="data/karachi_features.parquet",
+    path="c:/Users/3TEE/Desktop/Karachi AQI Project/karachi-aqi-forecasting/karachi-aqi-forecasting/feature_store/data/karachi_features.parquet",
     timestamp_field="event_timestamp",
     created_timestamp_column="created_timestamp",
 )
