@@ -201,13 +201,11 @@ Different models were evaluated using forecasting metrics such as:
 
 ## 9. Model Selection
 
-After comparing the models, **LightGBM** performed best for the main forecasting task.
-
-The selected model achieved approximately:
-
-The final model was selected based on its overall forecasting performance.
-
-Other trained models were also kept for comparison and evaluation.
+Based on the evaluation of all trained models, 
+a weighted ensemble blending approach was selected 
+as the final forecasting model. The ensemble combines
+the predictions of the Tuned LightGBM, Tuned XGBoost,
+and Extra Trees models.
 
 ---
 
