@@ -2,13 +2,13 @@
 Ğ
 ¯
 location_idxFixed location identifier for the Karachi AQI forecasting site (24.8607 N, 67.0011 E). Constant single value: 'karachi'."location_idJkarachi_aqi_forecasting
-¤’ÇÔ˜¢·àÃ·ËÔØÑÉ¯
+õåğÔĞ—á½õåğÔĞ—á½
 N
 .
 __dummy"
 __dummy_idJkarachi_aqi_forecasting
-œ„ÇÔ¦å¾Ã·ËÔà¾†°1"$c9e60239-e11b-4a9f-8bde-0d6f46aeffe1*ÜãËÔ°€óÄ2÷#
-Å!
+õåğÔğü¾õåğÔğü¾1"$21e7ca9d-76e1-4d5d-af96-eb4d39402dd5*¦şğÔØÿéD2´"
+¸!
 karachi_aqi_featureskarachi_aqi_forecastinglocation_id"
 temperature_2m"
 relative_humidity_2m"
@@ -30,8 +30,7 @@ __dummy_idJkarachi_aqi_forecasting
 carbon_monoxide"
 nitrogen_dioxide"
 sulphur_dioxide"	
-ozone"
-ammonia"
+ozone"
 us_aqi_pm2_5"
 us_aqi_pm10"
 
@@ -175,26 +174,16 @@ is_weekend"
 $relative_humidity_2m_rolling_mean_24""
 wind_speed_10m_rolling_mean_24"
 low_dispersion_index2€Æ
-:event_timestamp*created_timestampZˆ…c:/Users/3TEE/Desktop/Karachi AQI Project/karachi-aqi-forecasting/karachi-aqi-forecasting/feature_store/data/karachi_features.parquetŠ1feast.infra.offline_stores.file_source.FileSource¢karachi_features_source’¤’ÇÔ˜ÃåÍ"Ã·ËÔàÓš@RNEngineered hourly weather/pollutant/time features for Karachi AQI forecasting.b
-location_id’latest¬
-¤’ÇÔ¸©ÈİÜãËÔÀ¼ÿÂ
-€áä˜ğŒäÓ
-ğŒäÓÀôÌÔ
-ğŒäÓÀôÌÔ
-ğŒäÓÀôÌÔ
-ÀôÌÔÀôÌÔ
-ÀôÌÔÀôÌÔ
-ÀôÌÔÀôÌÔ
-ÀôÌÔÀôÌÔ
-ÀôÌÔÀôÌÔ
-ÀôÌÔÀôÌÔ
-ÀôÌÔÀôÌÔ
-ÀôÌÔÀôÌÔ
-ÀôÌÔÀôÌÔ
-ÀôÌÔÀôÌÔ
-ÀôÌÔÀôÌÔ0:Å!
-¤!
-karachi_aqi_servicekarachi_aqi_forecasting¬ 
+:event_timestamp*created_timestampZˆ…c:/Users/3TEE/Desktop/Karachi AQI Project/karachi-aqi-forecasting/karachi-aqi-forecasting/feature_store/data/karachi_features.parquetŠ1feast.infra.offline_stores.file_source.FileSource¢karachi_features_source’õåğÔèŒ¿Ÿ"õåğÔ¨µ¨·@RNEngineered hourly weather/pollutant/time features for Karachi AQI forecasting.b
+location_id’latestw
+õåğÔ€áù¹¦şğÔ ÓöB
+€áä˜ğ¥ÈÔ
+ğ¥ÈÔà¡òÔ
+à¡òÔà¡òÔ
+à¡òÔà¡òÔ
+à¡òÔà¡òÔ0:¸!
+—!
+karachi_aqi_servicekarachi_aqi_forecastingŸ 
 karachi_aqi_features
 temperature_2m
 relative_humidity_2m
@@ -216,8 +205,7 @@ $relative_humidity_2m_rolling_mean_24""
 carbon_monoxide
 nitrogen_dioxide
 sulphur_dioxide	
-ozone
-ammonia
+ozone
 us_aqi_pm2_5
 us_aqi_pm10
 
@@ -360,15 +348,15 @@ is_weekend
 temperature_2m_rolling_mean_24(
 $relative_humidity_2m_rolling_mean_24"
 wind_speed_10m_rolling_mean_24
-low_dispersion_index*created_timestamp:created_timestampBêevent_timestamp*created_timestampZˆ…c:/Users/3TEE/Desktop/Karachi AQI Project/karachi-aqi-forecasting/karachi-aqi-forecasting/feature_store/data/karachi_features.parquet¢karachi_features_source’¤’ÇÔ˜ÃåÍ"Ã·ËÔàÓšZfeatureView*EFeature set consumed by the production Karachi AQI forecasting model.
-¤’ÇÔàÓòàÃ·ËÔà¾†°b¸event_timestamp*created_timestampZˆ…c:/Users/3TEE/Desktop/Karachi AQI Project/karachi-aqi-forecasting/karachi-aqi-forecasting/feature_store/data/karachi_features.parquetŠ1feast.infra.offline_stores.file_source.FileSource¢karachi_features_sourceªkarachi_aqi_forecasting’¤’ÇÔ˜ÃåÍ"Ã·ËÔàÓšz?
-karachi_aqi_forecasting$60f819bb-41c3-45e7-a20f-748efe9c4073Š9
+low_dispersion_index*created_timestamp:created_timestampBêevent_timestamp*created_timestampZˆ…c:/Users/3TEE/Desktop/Karachi AQI Project/karachi-aqi-forecasting/karachi-aqi-forecasting/feature_store/data/karachi_features.parquet¢karachi_features_source’õåğÔèŒ¿Ÿ"õåğÔ¨µ¨·ZfeatureView*EFeature set consumed by the production Karachi AQI forecasting model.
+õåğÔğü¾õåğÔğü¾b¸event_timestamp*created_timestampZˆ…c:/Users/3TEE/Desktop/Karachi AQI Project/karachi-aqi-forecasting/karachi-aqi-forecasting/feature_store/data/karachi_features.parquetŠ1feast.infra.offline_stores.file_source.FileSource¢karachi_features_sourceªkarachi_aqi_forecasting’õåğÔèŒ¿Ÿ"õåğÔ¨µ¨·z?
+karachi_aqi_forecasting$8c54633a-790d-4bf1-b06e-5fc0242160f0Š9
 
 karachi_aqi_forecasting
-¤’ÇÔ¨ÕÒÚ¤’ÇÔ¨ÕÒÚ’ó!
-ğ!
-karachi_aqi_featureskarachi_aqi_forecasting"feature_view*ü 
-Û 
+õåğÔ°¢å·õåğÔ°¢å·’Ğ"
+Í"
+karachi_aqi_featureskarachi_aqi_forecasting"feature_view*Ù!
+¸!
 karachi_aqi_featureskarachi_aqi_forecastinglocation_id"
 temperature_2m"
 relative_humidity_2m"
@@ -390,8 +378,7 @@ $relative_humidity_2m_rolling_mean_24"
 carbon_monoxide"
 nitrogen_dioxide"
 sulphur_dioxide"	
-ozone"
-ammonia"
+ozone"
 us_aqi_pm2_5"
 us_aqi_pm10"
 
@@ -535,6 +522,6 @@ is_weekend"
 $relative_humidity_2m_rolling_mean_24""
 wind_speed_10m_rolling_mean_24"
 low_dispersion_index2€Æ
-:´event_timestamp*created_timestampZdata/karachi_features.parquetŠ1feast.infra.offline_stores.file_source.FileSource¢karachi_features_source’¤’ÇÔ˜ÃåÍ"¤’ÇÔ€ÅÀÚ@RNEngineered hourly weather/pollutant/time features for Karachi AQI forecasting.b
+:event_timestamp*created_timestampZˆ…c:/Users/3TEE/Desktop/Karachi AQI Project/karachi-aqi-forecasting/karachi-aqi-forecasting/feature_store/data/karachi_features.parquetŠ1feast.infra.offline_stores.file_source.FileSource¢karachi_features_source’õåğÔèŒ¿Ÿ"õåğÔ¨µ¨·@RNEngineered hourly weather/pollutant/time features for Karachi AQI forecasting.b
 location_id’latest
-¤’ÇÔ¸©Èİ¤’ÇÔ¸©Èİ2¤’ÇÔ˜¢·àB$fbd77a8d-a7e9-4676-bcdc-5f77a4ef9405
+õåğÔ€áù¹õåğÔ€áù¹2õåğÔĞ—á½B$3277889b-20f0-4350-aafd-103d684eeb41

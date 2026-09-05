@@ -1,7 +1,7 @@
 {
   "model_name": "Weighted Ensemble",
-  "model_version": "20260829_191455",
-  "training_timestamp": "2026-08-29T19:14:55.577827",
+  "model_version": "20260905_210800",
+  "training_timestamp": "2026-09-05T21:08:00.330643",
   "feature_names": [
     "temperature_2m",
     "relative_humidity_2m",
@@ -24,7 +24,6 @@
     "nitrogen_dioxide",
     "sulphur_dioxide",
     "ozone",
-    "ammonia",
     "us_aqi_pm2_5",
     "us_aqi_pm10",
     "us_aqi_no2",
@@ -185,7 +184,6 @@
     "nitrogen_dioxide",
     "sulphur_dioxide",
     "ozone",
-    "ammonia",
     "us_aqi_pm2_5",
     "us_aqi_pm10",
     "us_aqi_no2",
@@ -324,7 +322,7 @@
     "wind_speed_10m_rolling_mean_24",
     "low_dispersion_index"
   ],
-  "n_features": 159,
+  "n_features": 158,
   "target_definition": {
     "primary_target": "AQI_t+1",
     "meaning": "AQI value 1 hour ahead of the feature timestamp (us_aqi.shift(-1))",

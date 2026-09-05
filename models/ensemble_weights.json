@@ -1,5 +1,6 @@
 {
-  "Extra Trees": 0.08269435176940855,
-  "LightGBM (Tuned)": 0.46523074929508457,
-  "XGBoost (Tuned)": 0.45207489893550695
+  "Extra Trees": 0.08962753016553689,
+  "HistGradientBoosting": 0.06323574640354133,
+  "LightGBM (Tuned)": 0.47859231164680005,
+  "XGBoost (Tuned)": 0.36854441178412173
 }

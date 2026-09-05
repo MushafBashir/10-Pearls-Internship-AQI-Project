@@ -81,7 +81,7 @@ The data includes information such as:
 * Wind-related measurements
 * Other available weather variables
 
-The historical dataset covers data from **September 2022 to July 2026**.
+The historical dataset covers data from **September 2022 to August 2026**.
 
 For the live forecasting system, the latest weather and air-quality data is collected through the **Open-Meteo API**.
 
@@ -156,6 +156,8 @@ Changes in weather variables were also calculated, such as:
 These features help the model understand how recent conditions can affect future AQI.
 
 ---
+## Feature Importance
+![Feature Importance](images/feature_importance.png)
 
 ## 7. Forecasting Target
 
@@ -349,6 +351,10 @@ Dashboard
 * Model-generated results
 
 The dashboard provides a simple interface for viewing the predicted air quality without running the ML code manually.
+
+![Karachi AQI Forecast Dashboard](images/dashboard 1.PNG)
+![Karachi AQI Forecast Dashboard](images/dashboard 2.PNG)
+![Karachi AQI Forecast Dashboard](images/dashboard 3.PNG)
 
 ---
 
