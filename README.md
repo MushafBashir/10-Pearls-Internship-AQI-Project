@@ -352,9 +352,9 @@ Dashboard
 
 The dashboard provides a simple interface for viewing the predicted air quality without running the ML code manually.
 
-![Karachi AQI Forecast Dashboard](Images/dashboard 1.PNG)
-![Karachi AQI Forecast Dashboard](Images/dashboard 2.PNG)
-![Karachi AQI Forecast Dashboard](Images/dashboard 3.PNG)
+![Karachi AQI Forecast Dashboard](Images/dashboard1.png)
+![Karachi AQI Forecast Dashboard](Images/dashboard2.PNG)
+![Karachi AQI Forecast Dashboard](Images/dashboard3.PNG)
 
 ---
 
