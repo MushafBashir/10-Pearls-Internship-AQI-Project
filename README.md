@@ -157,7 +157,7 @@ These features help the model understand how recent conditions can affect future
 
 ---
 ## Feature Importance
-![Feature Importance](images/feature_importance.png)
+![Feature Importance](Images/feature_importance.png)
 
 ## 7. Forecasting Target
 
@@ -352,9 +352,9 @@ Dashboard
 
 The dashboard provides a simple interface for viewing the predicted air quality without running the ML code manually.
 
-![Karachi AQI Forecast Dashboard](images/dashboard 1.PNG)
-![Karachi AQI Forecast Dashboard](images/dashboard 2.PNG)
-![Karachi AQI Forecast Dashboard](images/dashboard 3.PNG)
+![Karachi AQI Forecast Dashboard](Images/dashboard 1.PNG)
+![Karachi AQI Forecast Dashboard](Images/dashboard 2.PNG)
+![Karachi AQI Forecast Dashboard](Images/dashboard 3.PNG)
 
 ---
 
